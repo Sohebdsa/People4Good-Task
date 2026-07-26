@@ -1,11 +1,11 @@
-import jwt from 'jsonwebtoken'
+import jwt from "jsonwebtoken";
 
-const generateToken = (user) =>{
+const generateToken=(user)=>{
     return jwt.sign({
         id:user.id,
         role:user.role,
         email:user.email
-    },process.env.JWT_SECRET,{expiresIn:"7d"})
+        },process.env.JWT_SECRET,{expiresIn:process.env.JWT_EXPIRE});
 }
 
 // const user = {
@@ -14,4 +14,5 @@ const generateToken = (user) =>{
 //     "email":"admin@test.com"
 // }
 // console.log(generateToken(user))
+
 export default generateToken;
