@@ -85,7 +85,7 @@ A flat, uncategorised task list becomes unmanageable quickly. `category` allows 
 ### 📝 Request Logging (`loggers.js`)
 > **Why add a logger in a take-home project?**
 
-Every HTTP request and response status is written to the console in a structured format. This makes debugging during development dramatically faster — you can see at a glance which endpoints are being hit, in what order, and whether they succeed or fail, without needing a debugger attached.
+Every HTTP request and response status is written to the console in a structured format. This makes debugging during development dramatically faster — you can see at a glance which endpoints are being hit, in what order, and whether they succeed or fail, without needing a debugger attached..
 
 ### 🌱 Automatic Schema Migration & Seeding on Start
 > **Why auto-run `schema.js` and `seed.js` on boot?**
