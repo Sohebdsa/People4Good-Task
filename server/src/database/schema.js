@@ -33,9 +33,14 @@ const createTables = async () => {
         attachment_url VARCHAR(255),
         employee_attachment_url VARCHAR(255),
         remarks TEXT,
+        deadline DATE,
+        category VARCHAR(100),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+
+      ALTER TABLE tasks ADD COLUMN IF NOT EXISTS deadline DATE;
+      ALTER TABLE tasks ADD COLUMN IF NOT EXISTS category VARCHAR(100);
     `);
 
     console.log("Database tables created");
