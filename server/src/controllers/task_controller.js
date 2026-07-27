@@ -2,16 +2,17 @@ import pool from "../configs/database.js";
 
 export const createTask = async (req, res) => {
   try {
-    const { title, description, assigned_to } = req.body;
+    const { title, description, assigned_to, deadline, category } = req.body;
     let attachment = null;
 
     if (req.file) {
-    attachment = `/uploads/${req.file.filename}`;
+      attachment = `/uploads/${req.file.filename}`;
     }
 
     const result = await pool.query(
-      `insert into tasks (title,description,assigned_to,created_by,attachment_url) values($1,$2,$3,$4,$5) returning *`,
-      [title, description, assigned_to, req.id,attachment],
+      `INSERT INTO tasks (title, description, assigned_to, created_by, attachment_url, deadline, category)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [title, description, assigned_to, req.user.id, attachment, deadline || null, category || null],
     );
     res.status(201).json({
       message: "Task Created",

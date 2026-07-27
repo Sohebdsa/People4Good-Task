@@ -1,10 +1,13 @@
 import pool from "../configs/database.js";
 import bcrypt from "bcryptjs";
+import dotenv from "dotenv";
+dotenv.config();
 
 const seedUsers = async()=>{
     try{
-        const adminPassword =await bcrypt.hash("admin123",10);
-        const employeePassword =await bcrypt.hash("employee123",10);
+        const pepper = process.env.PEPPER_SECRET || "";
+        const adminPassword =await bcrypt.hash("admin123" + pepper,10);
+        const employeePassword =await bcrypt.hash("employee123" + pepper,10);
         await pool.query(`
             INSERT INTO users
             (name,email,password_hash,role)
