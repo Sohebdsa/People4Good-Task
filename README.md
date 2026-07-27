@@ -48,6 +48,57 @@ A full-stack PERN application for multi-role task assignment and tracking with R
 
 ---
 
+## Design Decisions & Extra Features — Rationale
+
+The core brief asked for a task assignment system with two roles. Several features were added beyond the minimum to make the application production-realistic and to demonstrate engineering judgment. Each decision is explained below.
+
+### 🔐 `httpOnly` Cookie — JWT Storage
+> **Why not `localStorage`?**
+
+Storing JWTs in `localStorage` exposes them to any injected JavaScript (XSS). An `httpOnly` cookie is inaccessible to client-side scripts entirely, eliminating that attack surface. `SameSite=Strict` adds CSRF protection. This is the industry-standard approach for session tokens in production applications.
+
+### 🧂 Password Pepper (`PEPPER_SECRET`)
+> **Why add a pepper on top of bcrypt?**
+
+bcrypt already salts each hash, but if the database is leaked the attacker can run an offline dictionary attack against every hash. A server-side pepper (concatenated before hashing, stored only in the environment) means the hash is worthless without also having the secret — an additional layer that costs one environment variable.
+
+### 📎 Dual File Attachments (`attachment_url` + `employee_attachment_url`)
+> **Why two separate file columns instead of one?**
+
+Two distinct upload slots model the real workflow: the Admin attaches a *brief / specification* when creating the task, and the Employee attaches a *deliverable* when closing it. Sharing one column would overwrite the original brief, destroying the audit trail. Separating them lets both parties download the correct artefact independently.
+
+### 💬 Mandatory Remarks on Every Status Update
+> **Why enforce remarks instead of making them optional?**
+
+Without enforced remarks, status changes are silent — a manager cannot tell *why* a task moved from `In Progress` to `Completed` or who unblocked it. Mandatory remarks create a lightweight progress log inside each task record, which is useful for reviews and accountability without building a separate comments system.
+
+### ✅ `express-validator` — Input Validation
+> **Why add a validation layer when the DB enforces types anyway?**
+
+Database constraints catch type errors but produce generic, unhelpful messages. `express-validator` lets the API return field-level error messages (e.g., *"email must be a valid email address"*) before the query even runs, which is faster, safer, and gives the frontend actionable feedback to display to the user.
+
+### 📋 `category` and `deadline` on Tasks
+> **Why include optional metadata fields?**
+
+A flat, uncategorised task list becomes unmanageable quickly. `category` allows filtering/grouping without a separate taxonomy table. `deadline` enables future features (overdue highlighting, sorting by urgency) and is a field every real task system expects — omitting it would make the schema feel toy-like.
+
+### 📝 Request Logging (`loggers.js`)
+> **Why add a logger in a take-home project?**
+
+Every HTTP request and response status is written to the console in a structured format. This makes debugging during development dramatically faster — you can see at a glance which endpoints are being hit, in what order, and whether they succeed or fail, without needing a debugger attached.
+
+### 🌱 Automatic Schema Migration & Seeding on Start
+> **Why auto-run `schema.js` and `seed.js` on boot?**
+
+A reviewer cloning the repository should be able to run `npm run dev` and have a fully working database with test accounts in one step. Requiring manual SQL execution before the app works is friction that hides the actual functionality. Auto-migration and seeding is a standard pattern in frameworks like Rails and Django for exactly this reason.
+
+### 🌿 Feature Branch Workflow
+> **Why structure commits across named branches?**
+
+Using `feature/auth`, `feature/file-upload`, and `feature/ui` branches mirrors how real teams isolate concerns during development, makes the PR history readable, and demonstrates familiarity with Git workflow conventions beyond committing everything to `main`.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
