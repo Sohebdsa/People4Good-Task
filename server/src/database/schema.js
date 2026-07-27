@@ -31,6 +31,7 @@ const createTables = async () => {
         created_by INTEGER REFERENCES users(id),
         status task_status DEFAULT 'Pending',
         attachment_url VARCHAR(255),
+        employee_attachment_url VARCHAR(255),
         remarks TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

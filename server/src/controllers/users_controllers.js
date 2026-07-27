@@ -18,4 +18,10 @@ export const getEmployees = async (req, res) => {
     });
   }
 };
-export default getEmployees
+
+export const getCurrentUser=(req,res)=>{
+    res.json({
+        success:true,
+        user:req.user
+    });
+};

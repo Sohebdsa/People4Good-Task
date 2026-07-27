@@ -27,13 +27,12 @@ export const register = async (req, res) => {
     const user = result.rows[0];
 
     const token = generateToken(user);
-    res.cookie("token",token,{
-        httpOnly: true,
-        secure: false,
-        sameSite: "strict",
-        maxAge: 7 * 24 * 60 * 60 * 1000, //7days is set for cookies life
-      },
-    );
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000, //7days is set for cookies life
+    });
     res.status(201).json({
       message: "Registration successful",
       user,
@@ -75,7 +74,7 @@ export const login = async (req, res) => {
       sameSite: "strict",
       maxAge: 7 * 24 * 60 * 60 * 1000, //7Days Age for this cookies is set
     });
-    
+
     res.json({
       message: "Login successful",
       user: {
@@ -92,4 +91,16 @@ export const login = async (req, res) => {
       message: "Server error",
     });
   }
+};
+export const logout = (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+  });
+
+  res.json({
+    success: true,
+    message: "Logged out successfully",
+  });
 };

@@ -3,10 +3,15 @@ import pool from "../configs/database.js";
 export const createTask = async (req, res) => {
   try {
     const { title, description, assigned_to } = req.body;
+    let attachment = null;
+
+    if (req.file) {
+    attachment = `/uploads/${req.file.filename}`;
+    }
 
     const result = await pool.query(
-      `insert into tasks (title,description,assigned_to,created_by) values($1,$2,$3,$4) returning *`,
-      [title, description, assigned_to, req.id],
+      `insert into tasks (title,description,assigned_to,created_by,attachment_url) values($1,$2,$3,$4,$5) returning *`,
+      [title, description, assigned_to, req.id,attachment],
     );
     res.status(201).json({
       message: "Task Created",
@@ -51,37 +56,74 @@ export const getTasks = async (req, res) => {
   }
 };
 
-export const updateTasks = async(req,res)=>{
-    try{
-      const {status,remarks} = req.body || {};
-      const taskid = req.params.id
-      const task = await pool.query(`
-        select * from tasks where id =$1
-        `,[taskid])
-    
-      if(task.rows.length ===0){
-        return res.json({
-          message:"Task not found"
-        })
-      }
-      if(task.rows[0].assigned_to !== req.user.id){
-        return res.status(403).json({
-          message:"You cannot update this Task"
-        })
-      }
-      const result = await pool.query(`
-          update tasks set status=$1,remarks=$2,updated_at = CURRENT_TIMESTAMP
-          where id = $3 returning *
-        `,[status,remarks,taskid])
+export const updateTasks = async (req, res) => {
+  try {
+    const { status, remarks } = req.body;
+    const taskid = req.params.id;
 
-        return res.json({
-          message:"Task Updated",
-          task:result.rows[0]
-        })
-      }catch(err){
-       console.log(err)
-       res.status(403),json({
-        message:"Internal Server Error"
-       })
-      }
-}
+    const task = await pool.query(
+      `SELECT * FROM tasks WHERE id = $1`,
+      [taskid]
+    );
+
+    if (task.rows.length === 0) {
+      return res.status(404).json({
+        message: "Task not found",
+      });
+    }
+
+    if (task.rows[0].assigned_to !== req.user.id) {
+      return res.status(403).json({
+        message: "You cannot update this task",
+      });
+    }
+
+    const allowedStatus = [
+      "Pending",
+      "In Progress",
+      "Completed",
+    ];
+
+    if (!allowedStatus.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid task status",
+      });
+    }
+
+    if (!remarks?.trim()) {
+      return res.status(400).json({
+        message: "Remarks are required",
+      });
+    }
+
+    let employeeAttachment =
+      task.rows[0].employee_attachment_url;
+
+    if (req.file) {
+      employeeAttachment = `/uploads/${req.file.filename}`;
+    }
+
+    const result = await pool.query(
+      `UPDATE tasks
+       SET
+         status = $1,
+         remarks = $2,
+         employee_attachment_url = $3,
+         updated_at = CURRENT_TIMESTAMP
+       WHERE id = $4
+       RETURNING *`,
+      [status, remarks, employeeAttachment, taskid]
+    );
+
+    return res.status(200).json({
+      message: "Task updated successfully",
+      task: result.rows[0],
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+};
